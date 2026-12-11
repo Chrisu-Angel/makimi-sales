@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Makimi Sales</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#C0392B">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Makimi Sales">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --red:#C0392B; --ink:#222; --muted:#777; --line:#e3e3e3; --bg:#f6f4f1; --ok:#1e8449; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--ink); font-size:17px; }
+  header { background:var(--red); color:#fff; padding:14px 16px 12px; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:19px; letter-spacing:.5px; }
+  .today { display:flex; gap:8px; margin-top:8px; }
+  .today div { flex:1; background:rgba(255,255,255,.16); border-radius:8px; padding:6px 8px; font-size:12px; }
+  .today b { display:block; font-size:17px; }
+  main { padding:14px 14px 110px; max-width:520px; margin:0 auto; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; border:1px solid var(--line); }
+  label.t { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:bold; text-transform:uppercase; letter-spacing:.4px; }
+  input[type=text], input[type=number], input[type=date], input[type=password], input[type=tel] {
+    width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:10px; background:#fff; font-family:inherit; }
+  input:focus { outline:2px solid var(--red); border-color:transparent; }
+  .list { margin-top:8px; }
+  .opt { display:block; width:100%; text-align:left; background:#fafafa; border:1px solid var(--line); border-radius:10px;
+         padding:11px 12px; margin-bottom:6px; font-size:16px; font-family:inherit; color:var(--ink); }
+  .opt small { color:var(--muted); display:block; font-size:12px; margin-top:2px; }
+  .opt.new { border-style:dashed; color:var(--red); }
+  .chosen { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .chosen .nm { font-weight:bold; font-size:18px; }
+  .chosen .lc { color:var(--muted); font-size:13px; }
+  .owes { text-align:right; font-size:12px; color:var(--muted); }
+  .owes b { display:block; font-size:18px; color:var(--red); }
+  .link { background:none; border:none; color:var(--red); font-size:14px; padding:6px 0 0; font-family:inherit; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:none; }
+  .row .lbl { font-size:17px; }
+  .step { display:flex; align-items:center; gap:6px; }
+  .step button { width:48px; height:48px; border-radius:50%; border:none; font-size:26px; background:#f0e2df; color:var(--red); font-weight:bold; }
+  .step input { width:62px; text-align:center; font-size:22px; padding:8px 4px; font-weight:bold; }
+  .seg { display:flex; gap:8px; margin-top:10px; }
+  .seg button { flex:1; padding:12px; font-size:17px; border-radius:10px; border:1px solid #ccc; background:#fff; font-family:inherit; }
+  .seg button.on { background:var(--red); color:#fff; border-color:var(--red); }
+  .hint { font-size:13px; color:var(--muted); margin-top:8px; }
+  .quick { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .quick button { padding:8px 12px; border-radius:20px; border:1px solid var(--red); background:#fff; color:var(--red); font-size:14px; font-family:inherit; }
+  .save { position:fixed; left:0; right:0; bottom:0; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
+  .save button { width:100%; max-width:520px; display:block; margin:0 auto; padding:16px; font-size:19px; font-weight:bold; border:none; border-radius:12px; background:var(--red); color:#fff; font-family:inherit; }
+  .save button:disabled { opacity:.5; }
+  .toast { position:fixed; left:14px; right:14px; bottom:96px; max-width:492px; margin:0 auto; padding:14px; border-radius:12px; color:#fff; font-size:16px; display:none; z-index:10; }
+  .toast.ok { background:var(--ok); } .toast.err { background:#922; }
+  .ent { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .ent:last-child { border-bottom:none; }
+  .ent .s { font-weight:bold; }
+  .ent .d { color:var(--muted); font-size:12px; margin-top:2px; }
+  .ent button { background:none; border:1px solid #ccc; border-radius:8px; color:#922; font-size:12px; padding:4px 8px; height:fit-content; }
+  #pinScreen { padding:40px 20px; max-width:400px; margin:0 auto; text-align:center; }
+  #pinScreen button { margin-top:14px; width:100%; padding:14px; font-size:18px; border:none; border-radius:10px; background:var(--red); color:#fff; }
+  .contact { margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:15px; }
+  .contact a.call { background:var(--ok); color:#fff; text-decoration:none; padding:9px 14px; border-radius:20px; font-size:15px; white-space:nowrap; }
+  .contact button { background:none; border:none; color:var(--red); font-size:14px; font-family:inherit; padding:4px 0; }
+  .gps { margin-top:8px; font-size:12px; opacity:.95; }
+  .gps.bad { background:#fff; color:#922; display:inline-block; padding:2px 8px; border-radius:10px; font-weight:bold; }
+  .locline { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .locline a, .locline button { font-size:14px; padding:8px 12px; border-radius:20px; text-decoration:none; font-family:inherit; }
+  .locline a { background:#2E86C1; color:#fff; }
+  .locline button { background:#fff; border:1px solid #2E86C1; color:#2E86C1; }
+  .chk { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:15px; }
+  .chk input { width:22px; height:22px; }
+  .net { margin-top:6px; font-size:12px; font-weight:bold; }
+  .net.wait { background:#F5B041; color:#222; display:inline-block; padding:2px 8px; border-radius:10px; }
+  .net.fail { background:#fff; color:#922; display:inline-block; padding:2px 8px; border-radius:10px; }
+  .ent.pend .s::after { content:' ⏳'; }
+  .ent .w { color:#B9770E; font-size:12px; font-weight:bold; margin-top:2px; }
+  .ent .x { color:#922; font-size:12px; font-weight:bold; margin-top:2px; }
+  .foot { text-align:center; font-size:11px; color:var(--muted); margin:6px 0 0; }
+  .hide { display:none !important; }
+  .loading { text-align:center; padding:60px 20px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="pinScreen" class="hide">
+  <h2 style="color:var(--red)">MAKIMI Sales</h2>
+  <p>Enter your PIN</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+  <button onclick="login()">Open</button>
+  <p id="pinErr" style="color:#922"></p>
+</div>
+
+<div id="loading" class="loading">Loading…</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>MAKIMI · Sales</h1>
+    <div class="today">
+      <div>Today packs<b id="tPacks">0</b></div>
+      <div>Collected<b id="tCash">₹0</b></div>
+      <div>My hlep<b id="tHlep">₹0</b></div>
+    </div>
+    <div class="gps" id="gpsStatus">📍 Finding location…</div>
+    <div class="net" id="netStatus"></div>
+  </header>
+
+  <main>
+    <div class="card">
+      <label class="t">Date</label>
+      <input id="date" type="date">
+    </div>
+
+    <div class="card">
+      <label class="t">Shop / Dawr</label>
+      <div id="pickBox">
+        <input id="search" type="text" placeholder="Type shop or area name…" autocomplete="off">
+        <div id="list" class="list"></div>
+      </div>
+      <div id="chosenBox" class="hide">
+        <div class="chosen">
+          <div><div class="nm" id="cName"></div><div class="lc" id="cLoc"></div></div>
+          <div class="owes" id="cOwesBox">Owes now<b id="cOwes">₹0</b></div>
+        </div>
+        <div id="contactLine" class="contact"></div>
+        <div id="locLine" class="locline"></div>
+        <div id="contactEdit" class="hide" style="margin-top:10px">
+          <input id="ePerson" type="text" placeholder="Contact person">
+          <input id="ePhone" type="tel" placeholder="Phone number" style="margin-top:8px">
+          <div class="seg"><button onclick="cancelContact()">Cancel</button><button class="on" onclick="saveContact()">Save contact</button></div>
+        </div>
+        <div id="newShopBox" class="hide" style="margin-top:10px">
+          <label class="t">New shop details</label>
+          <input id="newLoc" type="text" placeholder="Locality (e.g. Chanmari)">
+          <input id="newMark" type="text" placeholder="Landmark (optional)" style="margin-top:8px">
+          <input id="newPerson" type="text" placeholder="Contact person" style="margin-top:8px">
+          <input id="newPhone" type="tel" placeholder="Phone number" style="margin-top:8px">
+          <label class="chk"><input id="newHere" type="checkbox" checked> I am at the shop – save its location</label>
+        </div>
+        <button class="link" onclick="clearShop()">Change shop</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="t">Packs given</label>
+      <div class="row"><span class="lbl">Beef Curry</span>
+        <div class="step"><button onclick="bump('beef',-1)">−</button><input id="beef" type="number" inputmode="numeric" value="0" oninput="calc()"><button onclick="bump('beef',1)">+</button></div></div>
+      <div class="row"><span class="lbl">Stir Fry Pork</span>
+        <div class="step"><button onclick="bump('pork',-1)">−</button><input id="pork" type="number" inputmode="numeric" value="0" oninput="calc()"><button onclick="bump('pork',1)">+</button></div></div>
+      <div class="row"><span class="lbl">Free packs</span>
+        <div class="step"><button onclick="bump('free',-1)">−</button><input id="free" type="number" inputmode="numeric" value="0" oninput="calc()"><button onclick="bump('free',1)">+</button></div></div>
+      <div class="hint" id="lakna">This supply: ₹0</div>
+    </div>
+
+    <div class="card">
+      <label class="t">Pawisa lak (money collected ₹)</label>
+      <input id="amount" type="number" inputmode="numeric" placeholder="0 – leave empty if not paid" oninput="calc()">
+      <div class="quick" id="quick"></div>
+      <div class="seg" id="modeBox">
+        <button data-m="Cash" onclick="setMode('Cash')">Cash</button>
+        <button data-m="GPay" onclick="setMode('GPay')">GPay</button>
+      </div>
+      <div class="hint" id="after"></div>
+    </div>
+
+    <div class="card">
+      <label class="t">Note (optional)</label>
+      <input id="note" type="text" placeholder="e.g. wants more pork next time">
+    </div>
+
+    <div class="card">
+      <label class="t">Today's entries</label>
+      <div id="entries"><div class="hint">Nothing saved yet today.</div></div>
+    </div>
+    <div class="foot" id="foot"></div>
+  </main>
+
+  <div class="save"><button id="saveBtn" onclick="save()">Save</button></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ======================================================================
+   SETTINGS – paste your Apps Script web app link between the quotes.
+   (Apps Script → Deploy → Manage deployments → Web app URL, ends in /exec)
+   ====================================================================== */
+const CONFIG = {
+  API_URL: 'PASTE_YOUR_WEB_APP_URL_HERE',
+  VERSION: '1.0'
+};
+
+let PIN = '';
+let SHOPS = [], SERVER_SHOPS = [], LAST = null, RATE = 300, HLEP = 0, shop = null, isNew = false, mode = '';
+
+const $ = id => document.getElementById(id);
+const rs = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const num = id => Math.max(0, parseInt($(id).value, 10) || 0);
+
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+/* ---- talking to the Google Sheet ---- */
+class NetError extends Error {}   // no internet / Google not reachable – try again later
+class AppError extends Error {}   // the sheet said no (wrong PIN, bad data …)
+async function api(action, args) {
+  if (!/^https:\/\/script\.google\.com\//.test(CONFIG.API_URL)) throw new AppError('App not set up – API link missing (see CONFIG at top of index.html)');
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
+  let res, txt;
+  try {
+    res = await fetch(CONFIG.API_URL, { method: 'POST', redirect: 'follow', signal: ctl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, pin: PIN, args: args || [] }) });
+    txt = await res.text();
+  } catch (e) { throw new NetError('No internet'); }
+  finally { clearTimeout(timer); }
+  let j; try { j = JSON.parse(txt); } catch (e) { throw new NetError('Google did not answer properly'); }
+  if (!j.ok) throw new AppError(j.error || 'Error');
+  NET_OK = true; return j.data;
+}
+let NET_OK = navigator.onLine;
+function retryable(err) {
+  return err instanceof NetError || /lock|timed out|try again|too many|exceeded|server error/i.test(String(err.message || err));
+}
+
+/* ---- data kept on the phone, so the app opens without internet ---- */
+function localToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function loadCache() { try { return JSON.parse(localStorage.getItem('makimiCache') || 'null'); } catch (e) { return null; } }
+function saveCache() {
+  store('makimiCache', JSON.stringify({ shops: SERVER_SHOPS, last: LAST, rate: RATE, hlep: HLEP, at: Date.now() }));
+}
+function applyServer(d, full) {
+  if (d.shops) SERVER_SHOPS = d.shops;
+  if (d.today) LAST = { today: d.today, entries: d.entries || [], todayStr: d.todayStr || localToday() };
+  if (full) { RATE = d.rate || RATE; HLEP = d.hlep || 0; }
+  saveCache(); rebuildShops(); refreshUI();
+}
+/** the sheet's "today" figures only count if they are from today */
+function todayData() {
+  const t = localToday();
+  if (LAST && LAST.todayStr === t) return LAST;
+  return { today: { packs: 0, cash: 0, hlep: 0 }, entries: [], todayStr: t };
+}
+
+window.onload = () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  PIN = recall('makimiPin');
+  const c = loadCache();
+  if (PIN && c) {                       // open straight away from what is on the phone
+    SERVER_SHOPS = c.shops || []; LAST = c.last; RATE = c.rate || 300; HLEP = c.hlep || 0;
+    showApp(); refresh(); sync();
+  } else if (PIN) { firstLoad(); }
+  else showPin();
+};
+
+function showPin(msg) {
+  $('loading').classList.add('hide'); $('app').classList.add('hide');
+  $('pinScreen').classList.remove('hide'); $('pinErr').textContent = msg || '';
+}
+function login() { PIN = $('pin').value.trim(); if (PIN) { $('pinScreen').classList.add('hide'); $('loading').classList.remove('hide'); firstLoad(); } }
+
+async function firstLoad() {
+  try {
+    const d = await api('getInitData', []);
+    store('makimiPin', PIN);
+    applyServer(d, true); showApp(); sync();
+  } catch (e) {
+    if (e instanceof NetError) showPin('No internet. Connect once to sign in – after that the app works offline.');
+    else { store('makimiPin'); showPin(/PIN/.test(e.message) ? 'Wrong PIN, try again' : e.message); }
+  }
+}
+function showApp() {
+  $('date').value = localToday();
+  rebuildShops(); refreshUI();
+  $('loading').classList.add('hide'); $('pinScreen').classList.add('hide'); $('app').classList.remove('hide');
+  filter(); startGps();
+}
+let REFRESHING = false;
+async function refresh() {              // fresh shop list, balances and today's figures
+  if (REFRESHING || !PIN) return; REFRESHING = true;
+  try { applyServer(await api('getInitData', []), true); }
+  catch (e) {
+    if (e instanceof NetError) NET_OK = false;
+    else if (/PIN/.test(e.message)) { store('makimiPin'); showPin('PIN has changed – please enter the new PIN'); }
+  }
+  REFRESHING = false; showNet();
+}
+
+/* ---- GPS ---- */
+let FIX = null, GPS_ERR = '';
+function startGps() {
+  if (!navigator.geolocation) { gpsShow(); return; }
+  navigator.geolocation.watchPosition(
+    p => { FIX = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; GPS_ERR = ''; gpsShow(); },
+    e => { GPS_ERR = e.code === 1 ? 'denied' : 'unavailable'; gpsShow(); },
+    { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
+}
+function gpsShow() {
+  const el = $('gpsStatus');
+  const fresh = FIX && Date.now() - FIX.t < 120000;
+  if (fresh) { el.className = 'gps'; el.textContent = '📍 Location on · ±' + Math.round(FIX.acc) + ' m'; }
+  else if (GPS_ERR === 'denied') { el.className = 'gps bad'; el.textContent = '📍 Location is OFF – please allow location for this app'; }
+  else if (!navigator.geolocation || GPS_ERR) { el.className = 'gps bad'; el.textContent = '📍 No location – turn on GPS'; }
+  else { el.className = 'gps'; el.textContent = '📍 Finding location…'; }
+}
+setInterval(gpsShow, 30000);
+/** gives the latest location (asks the phone again if the last one is old); null if none within ~8 s */
+function getFix(cb) {
+  if (FIX && Date.now() - FIX.t < 120000) return cb(FIX);
+  if (!navigator.geolocation) return cb(null);
+  navigator.geolocation.getCurrentPosition(
+    p => { FIX = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; gpsShow(); cb(FIX); },
+    () => cb(null), { enableHighAccuracy: true, maximumAge: 60000, timeout: 8000 });
+}
+
+/* ---- shop location ---- */
+function showLoc() {
+  const box = $('locLine'); box.innerHTML = '';
+  if (!shop || isNew) return;
+  if (shop.lat != null && shop.lng != null) {
+    const a = document.createElement('a'); a.textContent = '🧭 Navigate'; a.target = '_blank';
+    a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + shop.lat + ',' + shop.lng;
+    box.appendChild(a);
+    const b = document.createElement('button'); b.textContent = 'Update shop location';
+    b.onclick = () => { if (confirm('Replace the saved location of ' + shop.name + ' with where you are now?')) saveShopLoc(); };
+    box.appendChild(b);
+  } else {
+    const b = document.createElement('button'); b.textContent = '📍 Save shop location (I am at the shop)';
+    b.onclick = saveShopLoc; box.appendChild(b);
+  }
+}
+function saveShopLoc() {
+  toast('Getting location…');
+  getFix(f => {
+    if (!f) return toast('No location – turn on GPS and allow location', true);
+    if (f.acc > 100) return toast('GPS not accurate enough (±' + Math.round(f.acc) + ' m). Step outside and try again.', true);
+    queue('saveShopLocation', [shop.name, f.lat, f.lng, f.acc]);
+    toast(navigator.onLine ? 'Shop location saved ✓' : 'Shop location saved on phone ✓ – will send when online');
+  });
+}
+
+/* ---- OFFLINE OUTBOX ----
+   Everything the salesperson saves goes into OUTBOX (kept in the phone's storage),
+   then is sent to the sheet one by one. No internet → it waits and retries. */
+let OUTBOX = loadBox(), SYNCING = false;
+function loadBox() { try { return JSON.parse(localStorage.getItem('makimiOutbox') || '[]'); } catch (e) { return []; } }
+function saveBox() { store('makimiOutbox', JSON.stringify(OUTBOX)); }
+function newId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
+function queue(fn, args, id) {
+  OUTBOX.push({ id: id || newId(), fn: fn, args: args, ts: Date.now(), err: '' });
+  saveBox(); rebuildShops(); refreshUI(); sync();
+}
+function isNetErr(err) {
+  const m = String((err && err.message) || err);
+  return !navigator.onLine || /network|connection|http 0|timed? ?out|failed to fetch|unavailable|try again|server error|exceeded/i.test(m);
+}
+async function sync() {
+  if (SYNCING || !PIN) return;
+  const item = OUTBOX.find(x => !x.err);
+  showNet();
+  if (!item) return;
+  SYNCING = true; showNet();
+  try {
+    const r = await api(item.fn, item.args);
+    OUTBOX = OUTBOX.filter(x => x.id !== item.id); saveBox();
+    SYNCING = false;
+    if (r) applyServer(r, false);
+    if (!OUTBOX.length) toast('All entries sent ✓');
+    sync();
+  } catch (err) {
+    SYNCING = false;
+    if (retryable(err)) { NET_OK = false; showNet(); return; }     // try again later
+    if (/PIN/.test(err.message)) { store('makimiPin'); showPin('PIN has changed – please enter the new PIN. Your unsent entries are kept.'); return; }
+    item.err = String(err.message || err); saveBox();             // real problem – show it, keep the rest going
+    toast('Could not send an entry: ' + item.err, true);
+    rebuildShops(); refreshUI(); sync();
+  }
+}
+window.addEventListener('online', () => { NET_OK = true; sync(); refresh(); });
+window.addEventListener('offline', () => { NET_OK = false; showNet(); });
+setInterval(() => { if (!OUTBOX.some(x => !x.err)) refresh(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if ($('date').value < localToday() && !shop) $('date').value = localToday();   // app left open overnight
+  sync(); refresh();
+});
+setInterval(sync, 20000);
+
+function showNet() {
+  const el = $('netStatus'); if (!el) return;
+  const offline = !navigator.onLine || !NET_OK;
+  const wait = OUTBOX.filter(x => !x.err).length, fail = OUTBOX.filter(x => x.err).length;
+  if (fail) { el.className = 'net fail'; el.textContent = '⚠ ' + fail + ' entr' + (fail > 1 ? 'ies' : 'y') + ' could not be sent – see list below'; }
+  else if (wait) { el.className = 'net wait'; el.textContent = '⏳ ' + wait + ' waiting to send' + (offline ? ' – no internet, will send automatically' : ' – sending…'); }
+  else { el.className = 'net'; el.textContent = offline ? '● Offline · you can keep saving' : '● Online · all entries sent'; }
+  const c = loadCache();
+  const f = $('foot');
+  if (f) f.textContent = (c && c.at ? 'Shop list & balances updated ' + new Date(c.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' : '') + 'v' + CONFIG.VERSION;
+}
+
+/** Shop list = last list from the sheet + what is still waiting on the phone */
+function rebuildShops() {
+  SHOPS = SERVER_SHOPS.map(x => Object.assign({}, x));
+  OUTBOX.filter(x => !x.err).forEach(it => {
+    if (it.fn === 'saveEntry') {
+      const e = it.args[0];
+      let s = SHOPS.find(x => x.name.toLowerCase() === e.shop.toLowerCase());
+      if (!s) {
+        s = { name: e.shop, loc: e.locality || '', bal: 0, last: 0, contact: e.contact || '', phone: e.phone || '',
+              lat: e.saveShopLoc && e.lat !== '' ? e.lat : null, lng: e.saveShopLoc && e.lng !== '' ? e.lng : null, pending: true };
+        SHOPS.push(s);
+      }
+      s.bal += (Number(e.beef || 0) + Number(e.pork || 0)) * RATE - Number(e.amount || 0);
+      s.last = Math.max(s.last || 0, it.ts);
+    } else if (it.fn === 'saveContact') {
+      const s = SHOPS.find(x => x.name === it.args[0]); if (s) { s.contact = it.args[1]; s.phone = it.args[2]; }
+    } else if (it.fn === 'saveShopLocation') {
+      const s = SHOPS.find(x => x.name === it.args[0]); if (s) { s.lat = it.args[1]; s.lng = it.args[2]; }
+    }
+  });
+  if (shop && !isNew) { const s = SHOPS.find(x => x.name === shop.name); if (s) { shop = s; $('cOwes').textContent = rs(s.bal); showContact(); showLoc(); calc(); } }
+}
+
+function refreshUI() { render(todayData()); showNet(); if (!shop) filter(); }
+
+function render(d) {
+  const pend = OUTBOX.filter(x => x.fn === 'saveEntry');
+  let packs = d.today.packs, cash = d.today.cash, hl = d.today.hlep;
+  pend.filter(x => !x.err && x.args[0].date === d.todayStr).forEach(x => {
+    const e = x.args[0], sold = Number(e.beef || 0) + Number(e.pork || 0);
+    packs += sold + Number(e.free || 0); cash += Number(e.amount || 0); hl += sold * HLEP;
+  });
+  $('tPacks').textContent = packs;
+  $('tCash').textContent = rs(cash);
+  $('tHlep').textContent = rs(hl);
+  const box = $('entries'); box.innerHTML = '';
+  // entries still on the phone (newest first)
+  pend.slice().reverse().forEach(x => {
+    const e = x.args[0];
+    const row = document.createElement('div'); row.className = 'ent pend';
+    const left = document.createElement('div');
+    const sn = document.createElement('div'); sn.className = 's'; sn.textContent = e.shop;
+    const parts = [];
+    if (e.beef) parts.push('Beef ' + e.beef);
+    if (e.pork) parts.push('Pork ' + e.pork);
+    if (e.free) parts.push('Free ' + e.free);
+    if (e.amount) parts.push(rs(e.amount) + ' ' + e.mode);
+    if (e.date !== d.todayStr) parts.push('date ' + e.date);
+    const dd = document.createElement('div'); dd.className = 'd'; dd.textContent = parts.join(' · ');
+    const st = document.createElement('div');
+    if (x.err) { st.className = 'x'; st.textContent = '⚠ Not sent: ' + x.err; }
+    else { st.className = 'w'; st.textContent = 'Waiting to send'; }
+    left.appendChild(sn); left.appendChild(dd); left.appendChild(st);
+    const b = document.createElement('button'); b.textContent = 'Remove';
+    b.onclick = () => { if (confirm('Remove this entry for ' + e.shop + '? It has not been sent yet.')) {
+      OUTBOX = OUTBOX.filter(y => y.id !== x.id); saveBox(); rebuildShops(); refreshUI(); } };
+    row.appendChild(left); row.appendChild(b); box.appendChild(row);
+  });
+  if (!d.entries.length && !pend.length) { box.innerHTML = '<div class="hint">Nothing saved yet today.</div>'; return; }
+  d.entries.forEach(e => {
+    const row = document.createElement('div'); row.className = 'ent';
+    const left = document.createElement('div');
+    const s = document.createElement('div'); s.className = 's'; s.textContent = e.shop;
+    const parts = [];
+    if (e.beef) parts.push('Beef ' + e.beef);
+    if (e.pork) parts.push('Pork ' + e.pork);
+    if (e.free) parts.push('Free ' + e.free);
+    if (e.amt) parts.push(rs(e.amt) + ' ' + e.mode);
+    parts.push('owes ' + rs(e.bal));
+    const dd = document.createElement('div'); dd.className = 'd'; dd.textContent = parts.join(' · ');
+    left.appendChild(s); left.appendChild(dd);
+    const b = document.createElement('button'); b.textContent = 'Remove';
+    b.onclick = () => undo(e.row, e.shop);
+    row.appendChild(left); row.appendChild(b); box.appendChild(row);
+  });
+}
+
+/* ---- shop picker ---- */
+$('search').addEventListener('input', filter);
+
+function filter() {
+  const q = $('search').value.trim().toLowerCase();
+  const box = $('list'); box.innerHTML = '';
+  let hits = SHOPS.slice();
+  if (q) hits = hits.filter(s => (s.name + ' ' + s.loc + ' ' + s.contact + ' ' + s.phone).toLowerCase().includes(q));
+  else hits.sort((a, b) => b.last - a.last);        // recently visited first
+  hits.slice(0, 8).forEach(s => {
+    const b = document.createElement('button'); b.className = 'opt';
+    b.textContent = s.name;
+    const sm = document.createElement('small');
+    sm.textContent = (s.loc || '') + (s.bal ? '  ·  owes ' + rs(s.bal) : '');
+    b.appendChild(sm);
+    b.onclick = () => pick(s, false);
+    box.appendChild(b);
+  });
+  if (q && !SHOPS.some(s => s.name.toLowerCase() === q)) {
+    const b = document.createElement('button'); b.className = 'opt new';
+    b.textContent = '+ New shop: "' + $('search').value.trim() + '"';
+    b.onclick = () => pick({ name: $('search').value.trim(), loc: '', bal: 0 }, true);
+    box.appendChild(b);
+  }
+}
+
+function pick(s, fresh) {
+  shop = s; isNew = fresh;
+  $('cName').textContent = s.name;
+  $('cLoc').textContent = fresh ? 'New shop – will be added to the list' : s.loc;
+  $('cOwes').textContent = rs(s.bal);
+  $('cOwesBox').classList.toggle('hide', fresh);
+  $('newShopBox').classList.toggle('hide', !fresh);
+  $('contactEdit').classList.add('hide');
+  showContact(); showLoc();
+  $('pickBox').classList.add('hide'); $('chosenBox').classList.remove('hide');
+  calc();
+}
+
+/* ---- contact ---- */
+function showContact() {
+  const box = $('contactLine'); box.innerHTML = '';
+  if (!shop || isNew) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const who = document.createElement('div');
+  who.textContent = [shop.contact, shop.phone].filter(Boolean).join(' · ') || 'No contact saved';
+  if (!shop.contact && !shop.phone) who.style.color = 'var(--muted)';
+  box.appendChild(who);
+  const right = document.createElement('div'); right.style.display = 'flex'; right.style.gap = '10px'; right.style.alignItems = 'center';
+  const ed = document.createElement('button'); ed.textContent = shop.phone ? 'Edit' : '+ Add phone';
+  ed.onclick = () => { $('ePerson').value = shop.contact || ''; $('ePhone').value = shop.phone || '';
+                       box.classList.add('hide'); $('contactEdit').classList.remove('hide'); };
+  right.appendChild(ed);
+  if (shop.phone) { const a = document.createElement('a'); a.className = 'call'; a.href = 'tel:' + shop.phone; a.textContent = 'Call'; right.appendChild(a); }
+  box.appendChild(right);
+}
+function cancelContact() { $('contactEdit').classList.add('hide'); showContact(); }
+function saveContact() {
+  const person = $('ePerson').value.trim(), phone = $('ePhone').value.trim();
+  const digits = phone.replace(/[^\d]/g, '');
+  if (phone && digits.length < 10) return toast('Phone number looks too short', true);
+  queue('saveContact', [shop.name, person, phone]);
+  toast('Contact saved ✓'); cancelContact();
+}
+function clearShop() {
+  shop = null; isNew = false; $('search').value = ''; $('contactEdit').classList.add('hide');
+  $('chosenBox').classList.add('hide'); $('pickBox').classList.remove('hide');
+  filter(); calc();
+}
+
+/* ---- numbers ---- */
+function bump(id, d) { $(id).value = Math.max(0, num(id) + d); calc(); }
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modeBox button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+}
+function calc() {
+  const supply = (num('beef') + num('pork')) * RATE;
+  $('lakna').textContent = 'This supply: ' + rs(supply);
+  const owes = (shop ? shop.bal : 0) + supply;
+  const q = $('quick'); q.innerHTML = '';
+  if (shop && owes > 0) {
+    const b = document.createElement('button'); b.textContent = 'Paid in full ' + rs(owes);
+    b.onclick = () => { $('amount').value = owes; calc(); };
+    q.appendChild(b);
+  }
+  const amt = Number($('amount').value) || 0;
+  $('after').textContent = shop ? 'Balance after this visit: ' + rs(owes - amt) : '';
+}
+
+/* ---- save / undo ---- */
+function save() {
+  const amt = Number($('amount').value) || 0;
+  if (!shop) return toast('Choose a shop first', true);
+  if (isNew && !$('newLoc').value.trim()) return toast('Type the locality for the new shop', true);
+  if (num('beef') + num('pork') + num('free') === 0 && amt === 0) return toast('Enter packs or money collected', true);
+  if (amt > 0 && !mode) return toast('Choose Cash or GPay', true);
+  if (isNew && $('newPhone').value.trim() && $('newPhone').value.replace(/[^\d]/g, '').length < 10) return toast('Phone number looks too short', true);
+
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…';
+  getFix(f => {
+    const id = newId();
+    const payload = {
+      id: id, ts: Date.now(),
+      date: $('date').value, shop: shop.name,
+      beef: num('beef'), pork: num('pork'), free: num('free'),
+      amount: amt, mode: amt > 0 ? mode : '', note: $('note').value,
+      locality: $('newLoc').value, landmark: $('newMark').value,
+      contact: $('newPerson').value, phone: $('newPhone').value,
+      lat: f ? f.lat : '', lng: f ? f.lng : '', acc: f ? f.acc : '',
+      saveShopLoc: isNew && $('newHere').checked
+    };
+    const name = shop.name;
+    resetForm();
+    queue('saveEntry', [payload], id);       // stored on the phone first, then sent
+    const s = SHOPS.find(x => x.name === name);
+    toast((navigator.onLine ? 'Saved ✓  ' : 'Saved on phone ✓ (no internet)  ') + name + ' owes ' + rs(s ? s.bal : 0) + (f ? '' : '  · no location'));
+    btn.disabled = false; btn.textContent = 'Save';
+  });
+}
+
+async function undo(row, name) {
+  if (!confirm('Remove this entry for ' + name + '?')) return;
+  try {
+    applyServer(await api('undoEntry', [row]), false); toast('Removed');
+    if (shop && !isNew) { const s = SHOPS.find(x => x.name === shop.name); if (s) pick(s, false); }
+  } catch (e) { toast(e instanceof NetError ? 'Removing a sent entry needs internet' : e.message, true); }
+}
+
+function resetForm() {
+  ['beef', 'pork', 'free'].forEach(id => $(id).value = 0);
+  $('amount').value = ''; $('note').value = ''; $('newLoc').value = ''; $('newMark').value = ''; $('newPerson').value = ''; $('newPhone').value = ''; $('newHere').checked = true;
+  setMode(''); clearShop();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let tt;
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast ' + (err ? 'err' : 'ok'); t.style.display = 'block';
+  clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', err ? 4000 : 3000);
+}
+</script>
+</body>
+</html>
